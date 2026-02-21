@@ -1,0 +1,180 @@
+{% extends "base.html" %}
+
+{% block title %}All Documents - LockBox System{% endblock %}
+
+{% block content %}
+
+<!-- Page Header -->
+<div class="d-flex justify-content-between align-items-center mb-5">
+    <div>
+        <h2 class="fw-semibold mb-1">
+            <i data-feather="file-text" class="me-2"></i>
+            All Documents
+        </h2>
+        <p class="text-muted mb-0">
+            Downloads are only available via secure share links.
+        </p>
+    </div>
+
+    <a href="{{ url_for('upload') }}" class="btn btn-primary">
+        <i data-feather="upload" class="me-2"></i>Upload Document
+    </a>
+</div>
+
+<!-- Document Repository Card -->
+<div class="card mb-5">
+    <div class="card-body">
+
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h5 class="fw-semibold mb-0">
+                <i data-feather="folder" class="me-2"></i>
+                Document Repository
+            </h5>
+            <span class="badge bg-light text-dark border">
+                {{ documents|length }} documents
+            </span>
+        </div>
+
+        {% if documents %}
+        <div class="table-responsive">
+            <table class="table align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th>Document</th>
+                        <th>Owner</th>
+                        <th>Uploaded</th>
+                        <th>Size</th>
+                        <th>Signatures</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for doc in documents %}
+                    <tr>
+                        <td>
+                            <div class="fw-medium">{{ doc.original_filename }}</div>
+                            {% if doc.content_type %}
+                                <small class="text-muted">{{ doc.content_type }}</small>
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            {{ doc.owner.username }}
+                            {% if doc.owner_id != current_user.id %}
+                                <span class="badge bg-info-subtle text-info ms-2">Shared</span>
+                            {% endif %}
+                        </td>
+
+                        <td>{{ doc.uploaded_at.strftime('%Y-%m-%d %H:%M') }}</td>
+                        <td>{{ "%.2f"|format(doc.file_size / 1024) }} KB</td>
+
+                        <td>
+                            {% if doc.signatures %}
+                                <span class="badge bg-success-subtle text-success">
+                                    {{ doc.signatures|length }} Signed
+                                </span>
+                            {% else %}
+                                <span class="badge bg-secondary-subtle text-muted">
+                                    Unsigned
+                                </span>
+                            {% endif %}
+                        </td>
+
+                        <td class="text-end">
+
+                            {% if current_user.id == doc.owner_id %}
+                                <a href="{{ url_for('share_document', doc_id=doc.id) }}"
+                                   class="btn btn-sm btn-outline-secondary me-2">
+                                    Share
+                                </a>
+                            {% else %}
+                                {% set user_signed = doc.signatures|selectattr('signer_id', 'equalto', current_user.id)|list %}
+                                {% if not user_signed %}
+                                    <form method="POST"
+                                          action="{{ url_for('sign_document', doc_id=doc.id) }}"
+                                          class="d-inline">
+                                        <button type="submit"
+                                                class="btn btn-sm btn-outline-success me-2"
+                                                onclick="return confirm('Digitally sign this document?')">
+                                            Sign
+                                        </button>
+                                    </form>
+                                {% else %}
+                                    <button class="btn btn-sm btn-success me-2" disabled>
+                                        Signed
+                                    </button>
+                                {% endif %}
+                            {% endif %}
+
+                            <a href="{{ url_for('verify_document', doc_id=doc.id) }}"
+                               class="btn btn-sm btn-outline-primary">
+                                Verify
+                            </a>
+
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        {% else %}
+        <div class="text-center py-5">
+            <i data-feather="folder" class="text-muted mb-3" style="width: 60px; height: 60px;"></i>
+            <h6 class="text-muted">No documents available</h6>
+            <p class="text-muted small">
+                Upload a document to start using the secure repository.
+            </p>
+            <a href="{{ url_for('upload') }}" class="btn btn-primary mt-3">
+                Upload First Document
+            </a>
+        </div>
+        {% endif %}
+
+    </div>
+</div>
+
+<!-- Security Notice -->
+<div class="card">
+    <div class="card-body">
+        <h6 class="fw-semibold mb-3">
+            <i data-feather="info" class="me-2 text-primary"></i>
+            Security & Access Policy
+        </h6>
+
+        <div class="row">
+            <div class="col-md-6 mb-3">
+                <small>
+                    <strong>Share:</strong> Only document owners can generate secure share links.
+                </small>
+            </div>
+
+            <div class="col-md-6 mb-3">
+                <small>
+                    <strong>Sign:</strong> Digitally sign documents using your private key.
+                </small>
+            </div>
+
+            <div class="col-md-6 mb-3">
+                <small>
+                    <strong>Verify:</strong> Validate integrity and digital signatures.
+                </small>
+            </div>
+
+            <div class="col-md-6 mb-3">
+                <small>
+                    <strong>Download Policy:</strong> Direct downloads are disabled for enhanced security and audit control.
+                </small>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+    feather.replace();
+</script>
+{% endblock %}

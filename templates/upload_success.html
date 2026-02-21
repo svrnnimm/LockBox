@@ -1,0 +1,163 @@
+{% extends "base.html" %}
+
+{% block title %}Upload Successful - LockBox System{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+        <div class="card border-0 shadow">
+            <div class="card-header bg-success text-white text-center py-4">
+                <i data-feather="check-circle" style="width: 64px; height: 64px;" class="mb-3"></i>
+                <h3 class="mb-0">Upload and Share Successful!</h3>
+            </div>
+            <div class="card-body p-4">
+                <!-- Document Info -->
+                <div class="alert alert-info border-0 mb-4">
+                    <div class="d-flex align-items-center">
+                        <i data-feather="file-text" class="me-3" style="width: 32px; height: 32px;"></i>
+                        <div>
+                            <h6 class="mb-1">{{ document.original_filename }}</h6>
+                            <small class="text-muted">
+                                Size: {{ "%.2f"|format(document.file_size / 1024) }} KB | 
+                                Shared with: {{ recipient_email }}
+                            </small>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Share URL -->
+                <div class="mb-4">
+                    <label class="form-label">
+                        <i data-feather="link" class="me-1"></i>Secure Share URL
+                    </label>
+                    <div class="input-group">
+                        <input type="text" class="form-control" id="shareUrl" value="{{ share_url }}" readonly>
+                        <button class="btn btn-outline-primary" type="button" onclick="copyToClipboard()" id="copyBtn">
+                            <i data-feather="copy" class="me-1"></i>Copy
+                        </button>
+                    </div>
+                    <div class="form-text">Send this URL to {{ recipient_email }}</div>
+                </div>
+
+                <!-- Security Features -->
+                <div class="alert alert-success border-0 mb-4">
+                    <h6><i data-feather="shield-check" class="me-2"></i>Security Features Active</h6>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <small class="d-block">
+                                <i data-feather="check" class="me-1 text-success"></i>Unique secure token
+                            </small>
+                            <small class="d-block">
+                                <i data-feather="check" class="me-1 text-success"></i>File integrity verification
+                            </small>
+                        </div>
+                        <div class="col-md-6">
+                            <small class="d-block">
+                                <i data-feather="check" class="me-1 text-success"></i>Download tracking
+                            </small>
+                            <small class="d-block">
+                                <i data-feather="check" class="me-1 text-success"></i>Expiration control
+                            </small>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="d-grid gap-2">
+                    <a href="{{ url_for('documents') }}" class="btn btn-primary">
+                        <i data-feather="file-text" class="me-2"></i>View All Documents
+                    </a>
+                    <a href="{{ url_for('my_shares') }}" class="btn btn-outline-secondary">
+                        <i data-feather="share-2" class="me-2"></i>Manage Shares
+                    </a>
+                    <a href="{{ url_for('upload') }}" class="btn btn-outline-info">
+                        <i data-feather="upload" class="me-2"></i>Upload Another Document
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Help Card -->
+<div class="row justify-content-center mt-4">
+    <div class="col-md-8 col-lg-6">
+        <div class="card border-0">
+            <div class="card-body">
+                <h6 class="card-title">
+                    <i data-feather="help-circle" class="me-2 text-info"></i>
+                    Next Steps
+                </h6>
+                <ul class="list-unstyled mb-0">
+                    <li class="mb-2">
+                        <i data-feather="mail" class="me-2 text-primary"></i>
+                        <strong>Send the share URL to {{ recipient_email }}</strong>
+                    </li>
+                    <li class="mb-2">
+                        <i data-feather="edit-3" class="me-2 text-success"></i>
+                        <strong>Digitally sign the document</strong> to verify authenticity
+                    </li>
+                    <li class="mb-2">
+                        <i data-feather="bell" class="me-2 text-warning"></i>
+                        <strong>Monitor notifications</strong> when the document is downloaded
+                    </li>
+                    <li>
+                        <i data-feather="shield-check" class="me-2 text-info"></i>
+                        <strong>View verification status</strong> and track all activity
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    function copyToClipboard() {
+        const shareUrl = document.getElementById('shareUrl');
+        const copyBtn = document.getElementById('copyBtn');
+        
+        navigator.clipboard.writeText(shareUrl.value).then(function() {
+            const originalHTML = copyBtn.innerHTML;
+            copyBtn.innerHTML = '<i data-feather="check" class="me-1"></i>Copied!';
+            copyBtn.classList.remove('btn-outline-primary');
+            copyBtn.classList.add('btn-success');
+
+            setTimeout(function() {
+                copyBtn.innerHTML = originalHTML;
+                copyBtn.classList.remove('btn-success');
+                copyBtn.classList.add('btn-outline-primary');
+                feather.replace();
+            }, 2000);
+
+            // Optional success alert
+            const alert = document.createElement('div');
+            alert.className = 'alert alert-success alert-dismissible fade show mt-2';
+            alert.innerHTML = `
+                <i data-feather="check-circle" class="me-2"></i>
+                Share URL copied to clipboard! Send it to {{ recipient_email }}.
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            `;
+            shareUrl.parentNode.parentNode.appendChild(alert);
+            feather.replace();
+
+            setTimeout(() => alert.remove(), 5000);
+        }).catch(function() {
+            shareUrl.select();
+            document.execCommand('copy');
+            copyBtn.innerHTML = '<i data-feather="check" class="me-1"></i>Copied!';
+            copyBtn.classList.remove('btn-outline-primary');
+            copyBtn.classList.add('btn-success');
+            setTimeout(() => {
+                copyBtn.innerHTML = '<i data-feather="copy" class="me-1"></i>Copy';
+                copyBtn.classList.remove('btn-success');
+                copyBtn.classList.add('btn-outline-primary');
+                feather.replace();
+            }, 2000);
+        });
+    }
+
+    feather.replace();
+</script>
+{% endblock %}

@@ -1,0 +1,218 @@
+{% extends "base.html" %}
+
+{% block title %}Home - LockBox System{% endblock %}
+
+{% block content %}
+
+<!-- Hero Section -->
+<section class="text-center py-5 mb-5">
+    <div class="container">
+        <div class="mb-4">
+            <div class="bg-light rounded-circle d-inline-flex align-items-center justify-content-center shadow-sm"
+                 style="width: 90px; height: 90px;">
+                <i data-feather="shield" style="width: 40px; height: 40px;"></i>
+            </div>
+        </div>
+
+        <h1 class="fw-bold mb-3">Secure File Sharing with LockBox</h1>
+        <p class="text-muted fs-5 mb-4">
+            Enterprise-level document security powered by Public Key Infrastructure (PKI),
+            enabling digital signing, verification, and secure file sharing with full cryptographic assurance.
+        </p>
+
+        {% if not current_user.is_authenticated %}
+        <div class="d-flex justify-content-center gap-3 flex-wrap">
+            <a href="{{ url_for('register') }}" class="btn btn-primary btn-lg px-4">
+                Get Started
+            </a>
+            <a href="{{ url_for('login') }}" class="btn btn-outline-secondary btn-lg px-4">
+                Sign In
+            </a>
+        </div>
+        {% else %}
+        <div class="d-flex justify-content-center gap-3 flex-wrap">
+            <a href="{{ url_for('dashboard') }}" class="btn btn-primary btn-lg px-4">
+                Go to Dashboard
+            </a>
+            <a href="{{ url_for('upload') }}" class="btn btn-outline-secondary btn-lg px-4">
+                Upload Document
+            </a>
+        </div>
+        {% endif %}
+    </div>
+</section>
+
+<!-- Redesigned Features Section -->
+<section class="py-5" style="background-color: #f3f4f6;">
+    <div class="container">
+
+        <div class="text-center mb-5">
+            <h2 class="fw-semibold">Core Security Features</h2>
+            <p class="text-muted">Built using strong cryptographic standards.</p>
+        </div>
+
+        <div class="row g-4">
+
+            <!-- Digital Certificates -->
+            <div class="col-md-6 col-lg-3">
+                <div class="feature-card text-center h-100 p-5">
+                    <div class="icon-circle bg-primary-subtle text-primary mb-4">
+                        <i data-feather="award"></i>
+                    </div>
+                    <h5 class="fw-semibold mb-3">Digital Certificates</h5>
+                    <p class="text-muted mb-0">
+                        X.509 certificates verify user identity and ensure authenticated communication.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Digital Signatures -->
+            <div class="col-md-6 col-lg-3">
+                <div class="feature-card text-center h-100 p-5">
+                    <div class="icon-circle bg-success-subtle text-success mb-4">
+                        <i data-feather="edit-3"></i>
+                    </div>
+                    <h5 class="fw-semibold mb-3">Digital Signatures</h5>
+                    <p class="text-muted mb-0">
+                        RSA-based signatures guarantee authenticity and non-repudiation.
+                    </p>
+                </div>
+            </div>
+
+            <!-- End-to-End Encryption -->
+            <div class="col-md-6 col-lg-3">
+                <div class="feature-card text-center h-100 p-5">
+                    <div class="icon-circle bg-warning-subtle text-warning mb-4">
+                        <i data-feather="lock"></i>
+                    </div>
+                    <h5 class="fw-semibold mb-3">End-to-End Encryption</h5>
+                    <p class="text-muted mb-0">
+                        Protect documents during transmission using strong encryption algorithms.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Integrity Verification -->
+            <div class="col-md-6 col-lg-3">
+                <div class="feature-card text-center h-100 p-5">
+                    <div class="icon-circle bg-info-subtle text-info mb-4">
+                        <i data-feather="check-circle"></i>
+                    </div>
+                    <h5 class="fw-semibold mb-3">Integrity Verification</h5>
+                    <p class="text-muted mb-0">
+                        SHA-256 hashing ensures documents remain tamper-proof.
+                    </p>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</section>
+
+<!-- Business Use Case -->
+<section class="mb-5 py-5">
+    <div class="container">
+        <div class="card p-5 shadow-sm border-0 rounded-4">
+            <h3 class="text-center fw-semibold mb-4">
+                Secure Business Document Sharing
+            </h3>
+
+            <div class="row">
+                <div class="col-md-6">
+                    <h6 class="fw-semibold mb-3">Use Case Scenario</h6>
+                    <ul class="text-muted">
+                        <li>Legally binding contract authentication</li>
+                        <li>Secure financial document exchange</li>
+                        <li>Confidential internal file sharing</li>
+                        <li>Compliance-ready audit tracking</li>
+                    </ul>
+                </div>
+
+                <div class="col-md-6">
+                    <h6 class="fw-semibold mb-3">Security Guarantees</h6>
+                    <ul class="text-muted">
+                        <li><strong>Authentication:</strong> Verified digital identity</li>
+                        <li><strong>Integrity:</strong> Tamper detection via hashing</li>
+                        <li><strong>Non-repudiation:</strong> Signature accountability</li>
+                        <li><strong>Confidentiality:</strong> Encrypted transmission</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- How It Works -->
+<section class="text-center py-5">
+    <div class="container">
+        <h3 class="fw-semibold mb-5">How It Works</h3>
+
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="p-4">
+                    <span class="badge bg-primary rounded-pill px-3 py-2 mb-3">Step 1</span>
+                    <h6 class="fw-semibold">Register & Generate Keys</h6>
+                    <p class="text-muted small">
+                        Account creation automatically generates your RSA key pair and certificate.
+                    </p>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="p-4">
+                    <span class="badge bg-success rounded-pill px-3 py-2 mb-3">Step 2</span>
+                    <h6 class="fw-semibold">Upload & Sign</h6>
+                    <p class="text-muted small">
+                        Upload files and digitally sign them using your private key.
+                    </p>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="p-4">
+                    <span class="badge bg-info rounded-pill px-3 py-2 mb-3">Step 3</span>
+                    <h6 class="fw-semibold">Verify & Share</h6>
+                    <p class="text-muted small">
+                        Recipients verify authenticity and integrity before secure access.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+    feather.replace();
+</script>
+
+<style>
+.feature-card {
+    background-color: #ffffff;
+    border-radius: 20px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+    transition: all 0.3s ease;
+}
+
+.feature-card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 15px 35px rgba(0, 0, 0, 0.08);
+}
+
+.icon-circle {
+    width: 75px;
+    height: 75px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.icon-circle i {
+    width: 30px;
+    height: 30px;
+}
+</style>
+{% endblock %}
